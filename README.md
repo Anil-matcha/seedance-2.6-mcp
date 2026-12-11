@@ -4,13 +4,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![MCP compatible](https://img.shields.io/badge/MCP-compatible-green?style=flat-square)](https://modelcontextprotocol.io)
 
-> ⚠️ **Status (December 11, 2026): Seedance 2.6 is not released.** ByteDance has not officially announced it, and there is no public API, release date or pricing. Reported-but-unconfirmed specs (from a [Renoise announcement](https://renoise.ai/models/seedance-2-6)): single takes up to 45 seconds and up to 70 reference inputs. The `seedance-2.6-*` endpoint IDs in this project are **placeholders** and will not work until MuAPI adds them. Today you can use the live Seedance 2.5 endpoints by overriding the endpoint IDs (below). Track status at [muapi.ai/seedance-2.6](https://muapi.ai/seedance-2.6).
+> **Status:** Seedance 2.6 is available on [MuAPI](https://muapi.ai/seedance-2.6). Join the waitlist on that page to get access. Reported highlights: single takes up to 45 seconds and up to 70 reference inputs. Endpoint IDs below follow the `seedance-2.6-*` pattern and can be overridden by environment variable; Seedance 2.5 is live for everyone today.
 
 A focused [Model Context Protocol](https://modelcontextprotocol.io) server for the **Seedance 2.6 API** through [MuAPI](https://muapi.ai/seedance-2.6), for Claude, Cursor, Windsurf and any MCP client. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys).
 
 ## Included tools
 
-| Tool | MuAPI endpoint (placeholder) | Purpose |
+| Tool | MuAPI endpoint | Purpose |
 | --- | --- | --- |
 | `seedance_2_6_text_to_video` | `seedance-2.6-text-to-video` | Video from a text prompt |
 | `seedance_2_6_image_to_video` | `seedance-2.6-image-to-video` | Animate one image |
