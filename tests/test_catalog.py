@@ -35,6 +35,10 @@ class Seedance26CatalogTests(unittest.TestCase):
         self.assertEqual(endpoint, "seedance-2.6-spicy-video-extend")
         self.assertNotIn("tier", payload)
 
+    def test_standard_tier_routes_to_standard_endpoint(self):
+        endpoint, _ = build_request("seedance_2_6_text_to_video", {"prompt": "x", "tier": "standard"})
+        self.assertEqual(endpoint, "seedance-2.6-text-to-video")
+
     def test_all_modes_map_to_intl_endpoints(self):
         cases = {
             "seedance_2_6_image_to_video": ({"prompt": "x", "image_url": "https://e.com/a.png"}, "seedance-2.6-intl-image-to-video"),

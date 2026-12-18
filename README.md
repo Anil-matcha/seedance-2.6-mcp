@@ -21,19 +21,19 @@ A focused [Model Context Protocol](https://modelcontextprotocol.io) server for t
 | `muapi_predict_result` | | Poll a prediction by `request_id` |
 | `muapi_account_balance` | | Read MuAPI credit balance |
 
-Every generation tool takes `resolution` (`720p`, `1080p` or `4k`, default `720p`), `duration` (4-30 seconds, default 5; not used by edit), `generate_audio` and `seed`. Set `tier` to `spicy` to call the `seedance-2.6-spicy-*` endpoints instead: the same six workflows with relaxed content moderation, priced 15% higher.
+Every generation tool takes `resolution` (`720p`, `1080p` or `4k`, default `720p`), `duration` (4-30 seconds, default 5; not used by edit), `generate_audio` and `seed`. `tier` selects the route: `intl` (default, `seedance-2.6-intl-*`), `standard` (`seedance-2.6-*`) or `spicy` (`seedance-2.6-spicy-*`, the same six workflows with relaxed content moderation, priced 15% higher).
 
-Endpoint IDs can be overridden with `SEEDANCE26_T2V_ENDPOINT`, `SEEDANCE26_I2V_ENDPOINT`, `SEEDANCE26_FLF_ENDPOINT`, `SEEDANCE26_REF_ENDPOINT`, `SEEDANCE26_EDIT_ENDPOINT` and `SEEDANCE26_EXTEND_ENDPOINT` (add a `_SPICY` suffix for the spicy tier).
+Endpoint IDs can be overridden with `SEEDANCE26_T2V_ENDPOINT`, `SEEDANCE26_I2V_ENDPOINT`, `SEEDANCE26_FLF_ENDPOINT`, `SEEDANCE26_REF_ENDPOINT`, `SEEDANCE26_EDIT_ENDPOINT` and `SEEDANCE26_EXTEND_ENDPOINT` (add a `_STANDARD` or `_SPICY` suffix for those tiers).
 
 ## Pricing
 
 | Resolution | Per second, no reference video | Per second, with reference/source video |
 | --- | --- | --- |
-| 720p | $0.38 | $0.23 |
-| 1080p | $0.95 | $0.575 |
-| 4K | $1.52 | $0.92 |
+| 720p | ~~$0.38/s~~ **$0.361/s** | ~~$0.23/s~~ **$0.2185/s** |
+| 1080p | ~~$0.95/s~~ **$0.9025/s** | ~~$0.575/s~~ **$0.54625/s** |
+| 4K | ~~$1.52/s~~ **$1.444/s** | ~~$0.92/s~~ **$0.874/s** |
 
-With reference or source video the lower rate applies to both the billed reference footage (at least 2 seconds per clip, capped at 30 seconds, and at least two thirds of the output length) and the output. Reference images and audio add no charge. Video edit and extend always bill the source video as reference. The spicy tier is 15% higher.
+With reference or source video the lower rate applies to both the billed reference footage (at least 2 seconds per clip, capped at 30 seconds, and at least two thirds of the output length) and the output. Reference images and audio add no charge. Video edit and extend always bill the source video as reference. The `standard` and `intl` tiers carry a standing 5% off (list price struck through above). The `spicy` tier is priced at list x1.15 with no discount: [muapi.ai/seedance-2.6-spicy](https://muapi.ai/seedance-2.6-spicy).
 
 ## Quick start
 
@@ -82,6 +82,7 @@ python -m unittest discover -s tests -v
 ## Related projects
 
 - [Seedance 2.6 on MuAPI](https://muapi.ai/seedance-2.6) — landing page and pricing
+- [Seedance 2.6 Spicy on MuAPI](https://muapi.ai/seedance-2.6-spicy) — relaxed-moderation tier, same six modes
 - [MuAPI video generation guide](https://muapi.ai/docs/video-generation) — shared async workflow
 - [MuAPI API keys](https://muapi.ai/access-keys) — create a key
 - [Seedance-2.6-API](https://github.com/Anil-matcha/Seedance-2.6-API) — Python guide

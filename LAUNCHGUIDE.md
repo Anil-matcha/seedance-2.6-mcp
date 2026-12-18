@@ -32,4 +32,4 @@ The stdio process reads `MUAPI_API_KEY` (or legacy `MUAPIAPP_API_KEY`) from its 
 
 ## Tool count
 
-Eight tools: six Seedance 2.6 generation tools (standard and `spicy` tiers), `muapi_predict_result`, and `muapi_account_balance`.
+Eight tools: six Seedance 2.6 generation tools (`intl`, `standard` and `spicy` tiers), `muapi_predict_result`, and `muapi_account_balance`.

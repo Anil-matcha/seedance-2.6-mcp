@@ -3,7 +3,7 @@
 This is a focused companion to the broad MuAPI MCP reference server. It keeps
 the same key-forwarding and prediction-polling model while exposing only the
 Seedance 2.6 routes: text-to-video, image-to-video, first and last frame,
-reference-to-video, video edit and video extend, in the standard (`intl`) and
+reference-to-video, video edit and video extend, in the `intl`, `standard` and
 `spicy` (relaxed content moderation) tiers. Endpoint IDs can be overridden with
 environment variables.
 """
@@ -26,7 +26,7 @@ POLL_TIMEOUT = float(os.getenv("MUAPI_POLL_TIMEOUT", "420"))
 
 ASPECT_RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]
 RESOLUTIONS = ["720p", "1080p", "4k"]
-TIERS = ["intl", "spicy"]
+TIERS = ["intl", "standard", "spicy"]
 
 
 def _string_schema(description: str, *, uri: bool = False) -> dict[str, Any]:
@@ -94,7 +94,7 @@ COMMON_RESOLUTION = {
 
 COMMON_TIER = {
     "type": "string",
-    "description": "intl = standard Seedance 2.6. spicy = relaxed content moderation, priced 15% higher.",
+    "description": "intl = Seedance 2.6 Intl route (default). standard = Seedance 2.6 standard route. spicy = relaxed content moderation, priced 15% higher. intl and standard carry a standing 5% discount.",
     "enum": TIERS,
     "default": "intl",
 }
@@ -236,6 +236,8 @@ class Route:
 
     def endpoint(self, tier: str) -> str:
         """Endpoint ID for a tier; env override `<ENV>` (intl) / `<ENV>_SPICY` (spicy)."""
+        if tier == "standard":
+            return os.getenv(f"{self.env_name}_STANDARD", f"seedance-2.6-{self.suffix}")
         default = f"seedance-2.6-{tier}-{self.suffix}"
         return os.getenv(self.env_name if tier == "intl" else f"{self.env_name}_SPICY", default)
 
