@@ -2,7 +2,10 @@
 
 This is a focused companion to the broad MuAPI MCP reference server. It keeps
 the same key-forwarding and prediction-polling model while exposing only the
-Seedance 2.6 routes (text, image and reference to video). Endpoint IDs can be overridden with environment variables while MuAPI finalises the Seedance 2.6 launch.
+Seedance 2.6 routes: text-to-video, image-to-video, first and last frame,
+reference-to-video, video edit and video extend, in the standard (`intl`) and
+`spicy` (relaxed content moderation) tiers. Endpoint IDs can be overridden with
+environment variables.
 """
 
 from __future__ import annotations
@@ -21,8 +24,9 @@ HTTP_TIMEOUT = float(os.getenv("MUAPI_HTTP_TIMEOUT", "120"))
 POLL_INTERVAL = float(os.getenv("MUAPI_POLL_INTERVAL", "2"))
 POLL_TIMEOUT = float(os.getenv("MUAPI_POLL_TIMEOUT", "420"))
 
-ASPECT_RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "9:21"]
-RESOLUTIONS = ["480p", "720p", "1080p"]
+ASPECT_RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]
+RESOLUTIONS = ["720p", "1080p", "4k"]
+TIERS = ["intl", "spicy"]
 
 
 def _string_schema(description: str, *, uri: bool = False) -> dict[str, Any]:
@@ -44,9 +48,10 @@ def _url_list_schema(description: str, maximum: int) -> dict[str, Any]:
 def _duration_schema() -> dict[str, Any]:
     return {
         "type": "integer",
-        "description": "Video duration in seconds.",
+        "description": "Output duration in seconds (4-30).",
         "default": 5,
-        "minimum": 1,
+        "minimum": 4,
+        "maximum": 30,
     }
 
 
@@ -84,7 +89,20 @@ COMMON_RESOLUTION = {
     "type": "string",
     "description": "Output resolution tier.",
     "enum": RESOLUTIONS,
-    "default": "1080p",
+    "default": "720p",
+}
+
+COMMON_TIER = {
+    "type": "string",
+    "description": "intl = standard Seedance 2.6. spicy = relaxed content moderation, priced 15% higher.",
+    "enum": TIERS,
+    "default": "intl",
+}
+
+COMMON_AUDIO = {
+    "type": "boolean",
+    "description": "Generate synchronized audio.",
+    "default": True,
 }
 
 COMMON_SEED = {
@@ -99,15 +117,19 @@ COMMON_ASPECT = {
     "default": "16:9",
 }
 
+PROMPT = _string_schema("Detailed scene, subject, camera, lighting, and motion description.")
+
 TOOLS: list[dict[str, Any]] = [
     _generation_tool(
         "seedance_2_6_text_to_video",
-        "Generate a Seedance 2.6 video from a text prompt.",
+        "Generate a Seedance 2.6 video from a text prompt (720p/1080p/4K, 4-30s, native audio).",
         {
-            "prompt": _string_schema("Detailed scene, subject, camera, lighting, and motion description."),
+            "prompt": PROMPT,
+            "tier": COMMON_TIER,
             "resolution": COMMON_RESOLUTION,
             "aspect_ratio": COMMON_ASPECT,
             "duration": _duration_schema(),
+            "generate_audio": COMMON_AUDIO,
             "seed": COMMON_SEED,
         },
         ["prompt"],
@@ -117,28 +139,74 @@ TOOLS: list[dict[str, Any]] = [
         "Animate a single image with Seedance 2.6.",
         {
             "prompt": _string_schema("Motion and scene description for the input image."),
-            "image_url": _string_schema("Public URL of the image to animate.", uri=True),
+            "image_url": _string_schema("Public URL of the first-frame image to animate.", uri=True),
+            "tier": COMMON_TIER,
             "resolution": COMMON_RESOLUTION,
-            "aspect_ratio": COMMON_ASPECT,
             "duration": _duration_schema(),
+            "generate_audio": COMMON_AUDIO,
             "seed": COMMON_SEED,
         },
         ["prompt", "image_url"],
     ),
     _generation_tool(
+        "seedance_2_6_first_last_frame",
+        "Generate a Seedance 2.6 video that transitions from a first frame to a last frame.",
+        {
+            "prompt": _string_schema("Describe the transition between the two frames."),
+            "images_list": _url_list_schema("Exactly two image URLs: [first_frame, last_frame].", 2),
+            "tier": COMMON_TIER,
+            "resolution": COMMON_RESOLUTION,
+            "duration": _duration_schema(),
+            "generate_audio": COMMON_AUDIO,
+            "seed": COMMON_SEED,
+        },
+        ["prompt", "images_list"],
+    ),
+    _generation_tool(
         "seedance_2_6_reference_to_video",
-        "Generate a Seedance 2.6 video guided by image, video, and audio references.",
+        "Generate a Seedance 2.6 video guided by image, video, and audio references (refer to them in the prompt as @Image1, @Video1, @Audio1). At least one reference is required.",
         {
             "prompt": _string_schema("Describe how the references should combine into the generated video."),
-            "images_list": _url_list_schema("Reference image URLs.", 20),
-            "videos_list": _url_list_schema("Reference video URLs.", 6),
-            "audios_list": _url_list_schema("Reference audio URLs.", 6),
+            "images_list": _url_list_schema("Reference image URLs (up to 10).", 10),
+            "videos_list": _url_list_schema("Reference video URLs (up to 5).", 5),
+            "audios_list": _url_list_schema("Reference audio URLs (up to 5).", 5),
+            "tier": COMMON_TIER,
             "resolution": COMMON_RESOLUTION,
             "aspect_ratio": COMMON_ASPECT,
             "duration": _duration_schema(),
+            "generate_audio": COMMON_AUDIO,
             "seed": COMMON_SEED,
         },
         ["prompt"],
+    ),
+    _generation_tool(
+        "seedance_2_6_video_edit",
+        "Edit an existing video with Seedance 2.6 (restyle, relight, change elements). The output keeps the source clip's length.",
+        {
+            "prompt": _string_schema("Describe the edit: lighting, style, weather, environment, or elements to change."),
+            "video_url": _string_schema("Public URL of the video to edit.", uri=True),
+            "images_list": _url_list_schema("Optional reference image URLs (up to 10).", 10),
+            "audios_list": _url_list_schema("Optional reference audio URLs (up to 5).", 5),
+            "tier": COMMON_TIER,
+            "resolution": COMMON_RESOLUTION,
+            "generate_audio": COMMON_AUDIO,
+            "seed": COMMON_SEED,
+        },
+        ["prompt", "video_url"],
+    ),
+    _generation_tool(
+        "seedance_2_6_video_extend",
+        "Extend an existing video with Seedance 2.6, continuing from its last frame.",
+        {
+            "prompt": _string_schema("Describe the desired continuation: action, camera movement, lighting, mood."),
+            "video_url": _string_schema("Public URL of the video to extend.", uri=True),
+            "tier": COMMON_TIER,
+            "resolution": COMMON_RESOLUTION,
+            "duration": _duration_schema(),
+            "generate_audio": COMMON_AUDIO,
+            "seed": COMMON_SEED,
+        },
+        ["prompt", "video_url"],
     ),
     {
         "name": "muapi_predict_result",
@@ -163,19 +231,22 @@ TOOLS: list[dict[str, Any]] = [
 
 @dataclass(frozen=True)
 class Route:
-    endpoint: str
+    suffix: str
+    env_name: str
 
-
-def _endpoint(env_name: str, default: str) -> str:
-    return os.getenv(env_name, default)
+    def endpoint(self, tier: str) -> str:
+        """Endpoint ID for a tier; env override `<ENV>` (intl) / `<ENV>_SPICY` (spicy)."""
+        default = f"seedance-2.6-{tier}-{self.suffix}"
+        return os.getenv(self.env_name if tier == "intl" else f"{self.env_name}_SPICY", default)
 
 
 ROUTES: dict[str, Route] = {
-    "seedance_2_6_text_to_video": Route(_endpoint("SEEDANCE26_T2V_ENDPOINT", "seedance-2.6-text-to-video")),
-    "seedance_2_6_image_to_video": Route(_endpoint("SEEDANCE26_I2V_ENDPOINT", "seedance-2.6-image-to-video")),
-    "seedance_2_6_reference_to_video": Route(
-        _endpoint("SEEDANCE26_REF_ENDPOINT", "seedance-2.6-reference-to-video")
-    ),
+    "seedance_2_6_text_to_video": Route("text-to-video", "SEEDANCE26_T2V_ENDPOINT"),
+    "seedance_2_6_image_to_video": Route("image-to-video", "SEEDANCE26_I2V_ENDPOINT"),
+    "seedance_2_6_first_last_frame": Route("first-last-frame", "SEEDANCE26_FLF_ENDPOINT"),
+    "seedance_2_6_reference_to_video": Route("reference-to-video", "SEEDANCE26_REF_ENDPOINT"),
+    "seedance_2_6_video_edit": Route("video-edit", "SEEDANCE26_EDIT_ENDPOINT"),
+    "seedance_2_6_video_extend": Route("video-extend", "SEEDANCE26_EXTEND_ENDPOINT"),
 }
 
 TOOL_BY_NAME = {tool["name"]: tool for tool in TOOLS}
@@ -232,21 +303,35 @@ def build_request(tool_name: str, arguments: dict[str, Any]) -> tuple[str, dict[
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("prompt is required")
 
-    if tool_name == "seedance_2_6_image_to_video":
-        image_url = payload.get("image_url")
-        if not isinstance(image_url, str) or not image_url:
-            raise ValueError("image_url is required")
+    tier = payload.pop("tier", "intl")
+    if tier not in TIERS:
+        raise ValueError(f"tier must be one of: {', '.join(TIERS)}")
+
+    for key in ("image_url", "video_url"):
+        if key in TOOL_BY_NAME[tool_name]["inputSchema"]["required"]:
+            value = payload.get(key)
+            if not isinstance(value, str) or not value:
+                raise ValueError(f"{key} is required")
+
+    if tool_name == "seedance_2_6_first_last_frame":
+        _require_url_list(payload, "images_list", minimum=2, maximum=2)
     else:
-        for key, maximum in (("images_list", 20), ("videos_list", 6), ("audios_list", 6)):
+        for key, maximum in (("images_list", 10), ("videos_list", 5), ("audios_list", 5)):
             if key in payload and payload[key] is not None:
                 _require_url_list(payload, key, maximum=maximum)
+    if tool_name == "seedance_2_6_reference_to_video" and not any(
+        payload.get(key) for key in ("images_list", "videos_list", "audios_list")
+    ):
+        raise ValueError("Provide at least one of images_list, videos_list or audios_list")
 
-    resolution = payload.get("resolution", "1080p")
+    resolution = payload.get("resolution", "720p")
     if resolution not in RESOLUTIONS:
         raise ValueError(f"resolution must be one of: {', '.join(RESOLUTIONS)}")
-    endpoint = ROUTES[tool_name].endpoint
+    duration = payload.get("duration")
+    if duration is not None and (not isinstance(duration, int) or isinstance(duration, bool) or not 4 <= duration <= 30):
+        raise ValueError("duration must be an integer between 4 and 30")
 
-    return endpoint, payload
+    return ROUTES[tool_name].endpoint(tier), payload
 
 
 class MuApiClient:

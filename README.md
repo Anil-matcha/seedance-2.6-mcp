@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![MCP compatible](https://img.shields.io/badge/MCP-compatible-green?style=flat-square)](https://modelcontextprotocol.io)
 
-> **Status:** Seedance 2.6 is available on [MuAPI](https://muapi.ai/seedance-2.6). Join the waitlist on that page to get access. Reported highlights: single takes up to 45 seconds and up to 70 reference inputs. Endpoint IDs below follow the `seedance-2.6-*` pattern and can be overridden by environment variable; Seedance 2.5 is live for everyone today.
+> **Status:** Seedance 2.6 is live on [MuAPI](https://muapi.ai/seedance-2.6): text-to-video, image-to-video, first and last frame, reference-to-video, video edit and video extend at 720p, 1080p and 4K, with 4-30 second clips and native audio.
 
 A focused [Model Context Protocol](https://modelcontextprotocol.io) server for the **Seedance 2.6 API** through [MuAPI](https://muapi.ai/seedance-2.6), for Claude, Cursor, Windsurf and any MCP client. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys).
 
@@ -12,13 +12,28 @@ A focused [Model Context Protocol](https://modelcontextprotocol.io) server for t
 
 | Tool | MuAPI endpoint | Purpose |
 | --- | --- | --- |
-| `seedance_2_6_text_to_video` | `seedance-2.6-text-to-video` | Video from a text prompt |
-| `seedance_2_6_image_to_video` | `seedance-2.6-image-to-video` | Animate one image |
-| `seedance_2_6_reference_to_video` | `seedance-2.6-reference-to-video` | Guide with image, video and audio references |
+| `seedance_2_6_text_to_video` | `seedance-2.6-intl-text-to-video` | Video from a text prompt |
+| `seedance_2_6_image_to_video` | `seedance-2.6-intl-image-to-video` | Animate one image |
+| `seedance_2_6_first_last_frame` | `seedance-2.6-intl-first-last-frame` | Transition between a first and a last frame |
+| `seedance_2_6_reference_to_video` | `seedance-2.6-intl-reference-to-video` | Guide with image, video and audio references |
+| `seedance_2_6_video_edit` | `seedance-2.6-intl-video-edit` | Restyle or change an existing video (keeps source length) |
+| `seedance_2_6_video_extend` | `seedance-2.6-intl-video-extend` | Continue an existing video from its last frame |
 | `muapi_predict_result` | | Poll a prediction by `request_id` |
 | `muapi_account_balance` | | Read MuAPI credit balance |
 
-Endpoint IDs are set with `SEEDANCE26_T2V_ENDPOINT`, `SEEDANCE26_I2V_ENDPOINT` and `SEEDANCE26_REF_ENDPOINT`. Defaults are the placeholder `seedance-2.6-*` IDs; point them at `seedance-2.5-text-to-video` / `seedance-2.5-image-to-video` to use the live model today.
+Every generation tool takes `resolution` (`720p`, `1080p` or `4k`, default `720p`), `duration` (4-30 seconds, default 5; not used by edit), `generate_audio` and `seed`. Set `tier` to `spicy` to call the `seedance-2.6-spicy-*` endpoints instead: the same six workflows with relaxed content moderation, priced 15% higher.
+
+Endpoint IDs can be overridden with `SEEDANCE26_T2V_ENDPOINT`, `SEEDANCE26_I2V_ENDPOINT`, `SEEDANCE26_FLF_ENDPOINT`, `SEEDANCE26_REF_ENDPOINT`, `SEEDANCE26_EDIT_ENDPOINT` and `SEEDANCE26_EXTEND_ENDPOINT` (add a `_SPICY` suffix for the spicy tier).
+
+## Pricing
+
+| Resolution | Per second, no reference video | Per second, with reference/source video |
+| --- | --- | --- |
+| 720p | $0.38 | $0.23 |
+| 1080p | $0.95 | $0.575 |
+| 4K | $1.52 | $0.92 |
+
+With reference or source video the lower rate applies to both the billed reference footage (at least 2 seconds per clip, capped at 30 seconds, and at least two thirds of the output length) and the output. Reference images and audio add no charge. Video edit and extend always bill the source video as reference. The spicy tier is 15% higher.
 
 ## Quick start
 
@@ -28,9 +43,6 @@ cd seedance-2.6-mcp
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 export MUAPI_API_KEY=your_muapi_key_here
-# optional: use live Seedance 2.5 until 2.6 ships
-export SEEDANCE26_T2V_ENDPOINT=seedance-2.5-text-to-video
-export SEEDANCE26_I2V_ENDPOINT=seedance-2.5-image-to-video
 python mcp_stdio.py
 ```
 
@@ -69,7 +81,7 @@ python -m unittest discover -s tests -v
 
 ## Related projects
 
-- [Seedance 2.6 on MuAPI](https://muapi.ai/seedance-2.6) — landing page and launch status
+- [Seedance 2.6 on MuAPI](https://muapi.ai/seedance-2.6) — landing page and pricing
 - [MuAPI video generation guide](https://muapi.ai/docs/video-generation) — shared async workflow
 - [MuAPI API keys](https://muapi.ai/access-keys) — create a key
 - [Seedance-2.6-API](https://github.com/Anil-matcha/Seedance-2.6-API) — Python guide

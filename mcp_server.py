@@ -75,11 +75,17 @@ def _tool_name(tool: str | None, model: str | None) -> str:
     selected = tool or model
     if not selected:
         raise HTTPException(status_code=400, detail="tool is required")
-    aliases = {
-        "seedance-2.6-text-to-video": "seedance_2_6_text_to_video",
-        "seedance-2.6-image-to-video": "seedance_2_6_image_to_video",
-        "seedance-2.6-reference-to-video": "seedance_2_6_reference_to_video",
-    }
+    aliases = {}
+    for suffix, name in (
+        ("text-to-video", "seedance_2_6_text_to_video"),
+        ("image-to-video", "seedance_2_6_image_to_video"),
+        ("first-last-frame", "seedance_2_6_first_last_frame"),
+        ("reference-to-video", "seedance_2_6_reference_to_video"),
+        ("video-edit", "seedance_2_6_video_edit"),
+        ("video-extend", "seedance_2_6_video_extend"),
+    ):
+        aliases[f"seedance-2.6-{suffix}"] = name
+        aliases[f"seedance-2.6-intl-{suffix}"] = name
     selected = aliases.get(selected, selected)
     if selected not in TOOL_BY_NAME:
         raise HTTPException(status_code=404, detail="Tool not found")

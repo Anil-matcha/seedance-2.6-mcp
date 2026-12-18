@@ -11,7 +11,7 @@
 
 ## Description
 
-This focused server exposes Seedance 2.6 text-to-video, image-to-video, and reference-to-video generation through MuAPI, with 480p, 720p and 1080p output. It includes a standards-based local stdio transport plus an HTTP bridge with discovery, async prediction polling, and SSE status streaming.
+This focused server exposes Seedance 2.6 text-to-video, image-to-video, first and last frame, reference-to-video, video edit and video extend through MuAPI, with 720p, 1080p and 4K output and 4-30 second clips. It includes a standards-based local stdio transport plus an HTTP bridge with discovery, async prediction polling, and SSE status streaming.
 
 ## Setup
 
@@ -32,4 +32,4 @@ The stdio process reads `MUAPI_API_KEY` (or legacy `MUAPIAPP_API_KEY`) from its 
 
 ## Tool count
 
-Five tools: three Seedance 2.6 generation tools, `muapi_predict_result`, and `muapi_account_balance`.
+Eight tools: six Seedance 2.6 generation tools (standard and `spicy` tiers), `muapi_predict_result`, and `muapi_account_balance`.
